@@ -126,7 +126,7 @@
   }
   document.addEventListener("fullscreenchange", () => {
     mount();
-    place();
+    place(true);
   });
 
   // ---------- Tracking the video under the pointer ----------
@@ -362,12 +362,76 @@
     return result;
   }
 
-  function place() {
+  // ---------- Placement ----------
+  // Top-right corner of the video, unless the page draws its own control there
+  // (YouTube's miniplayer / preview close and mute buttons): then the first free
+  // spot to the left along the top, then one row lower.
+  const BTN = 32; // collapsed button size
+  const INSET = 10; // distance from the video's edges
+  const STEP = BTN + 8;
+  const CONTROL_SEL =
+    'button, a[href], input, select, textarea, [onclick], [role="button"], [role="link"], [role="slider"], [role="checkbox"], [role="menuitem"]';
+  let slot = null; // { video, w, h, col, row }
+
+  /** Is one of the page's controls drawn over `video` at (x, y)? */
+  function controlAt(video, vr, x, y) {
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (el === host) continue;
+      if (el === video || el.contains(video)) return false; // reached the video
+      let c = el.closest(CONTROL_SEL);
+      if (!c && getComputedStyle(el).cursor === "pointer") c = el;
+      if (!c || c.contains(video)) continue;
+      const r = c.getBoundingClientRect();
+      // Full-size layers (click catchers, the link over a feed preview) are not controls.
+      if (r.width < vr.width * 0.6 && r.height < vr.height * 0.6) return true;
+    }
+    return false;
+  }
+
+  function slotFree(video, vr, right, top) {
+    const pts = [
+      [right - BTN / 2, top + BTN / 2],
+      [right - 4, top + 4],
+      [right - BTN + 4, top + 4],
+      [right - 4, top + BTN - 4],
+      [right - BTN + 4, top + BTN - 4],
+    ];
+    return pts.every(([x, y]) => !controlAt(video, vr, x, y));
+  }
+
+  const baseRight = (r) => Math.min(innerWidth - 8, r.right - INSET);
+  const baseTop = (r) => Math.max(8, r.top + INSET);
+
+  function findSlot(video, r) {
+    for (let row = 0; row < 2; row++) {
+      const top = baseTop(r) + row * STEP;
+      if (top + BTN > r.bottom - INSET) break;
+      for (let col = 0; ; col++) {
+        const right = baseRight(r) - col * STEP;
+        if (right - BTN < r.left + INSET) break;
+        if (slotFree(video, r, right, top)) return { col, row };
+      }
+    }
+    return { col: 0, row: 0 }; // crowded everywhere: keep the corner
+  }
+
+  /** `remeasure`: look for page controls again (else only on a size change). */
+  function place(remeasure = false) {
     if (!host || !current) return;
     const r = current.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight || r.width < MIN_W) return hide();
-    const top = Math.max(8, r.top + 10);
-    const right = Math.min(innerWidth - 8, r.right - 10);
+    if (
+      remeasure ||
+      !slot ||
+      slot.video !== current ||
+      Math.abs(slot.w - r.width) > 1 ||
+      Math.abs(slot.h - r.height) > 1
+    ) {
+      slot = { video: current, w: r.width, h: r.height, ...findSlot(current, r) };
+    }
+    const top = baseTop(r) + slot.row * STEP;
+    const right = baseRight(r) - slot.col * STEP;
     host.style.top = `${top}px`;
     host.style.left = `${right}px`;
     host.style.transform = "translateX(-100%)";
@@ -402,7 +466,7 @@
     subEl.textContent = result.label || "";
     btn.title = result.label ? `${tr("videoButton")} · ${result.label}` : tr("videoButton");
     host.style.display = "block";
-    place();
+    place(true);
     requestAnimationFrame(() => btn.classList.add("show"));
   }
 
@@ -412,6 +476,7 @@
     btn.classList.remove("show");
     host.style.display = "none";
     current = null;
+    slot = null;
     currentKey = "";
     currentInfo = null;
     state = "idle";
@@ -446,7 +511,12 @@
     const info = describe(v, lastX, lastY);
     const src = v.currentSrc || v.src || "";
     const key = targetKey(src, info);
-    if ((v === current && key === currentKey) || key === inflightKey) return;
+    if (v === current && key === currentKey) {
+      // Players draw their controls late (on hover, after playback starts).
+      if (!hostHovered) place(true);
+      return;
+    }
+    if (key === inflightKey) return;
     show(v, key, src, info);
   }
 
@@ -487,7 +557,7 @@
     },
     { passive: true, capture: true },
   );
-  addEventListener("resize", () => current && place(), { passive: true });
+  addEventListener("resize", () => current && place(true), { passive: true });
   setInterval(() => {
     if (pointerIn && enabled && videos.length && !document.hidden) queueEvaluate();
   }, IDLE_CHECK_MS);

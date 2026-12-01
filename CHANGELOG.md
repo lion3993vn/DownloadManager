@@ -8,6 +8,9 @@ Groups to use: `### ✨ New features`, `### 🔧 Improvements`, `### 🐛 Bug fi
 
 ## [Unreleased]
 
+### 🐛 Bug fixes
+- The **Download video** button no longer covers the player's own buttons (such as the close button on YouTube's mini player and previews): it moves next to them instead.
+
 ## [0.5.4] - 2026-11-26
 
 ### ✨ New features

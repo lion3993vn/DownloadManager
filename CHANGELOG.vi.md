@@ -8,6 +8,9 @@ Các nhóm nên dùng: `### ✨ Tính năng mới`, `### 🔧 Cải tiến`, `##
 
 ## [Unreleased]
 
+### 🐛 Sửa lỗi
+- Nút **Tải video** không còn che các nút của trình phát (như nút đóng của trình phát thu nhỏ và bản xem trước trên YouTube): nút tự dịch sang bên cạnh.
+
 ## [0.5.4] - 2026-11-26
 
 ### ✨ Tính năng mới
