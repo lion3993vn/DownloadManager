@@ -8,6 +8,8 @@ Các nhóm nên dùng: `### ✨ Tính năng mới`, `### 🔧 Cải tiến`, `##
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-01
+
 ### 🐛 Sửa lỗi
 - Nút **Tải video** không còn che các nút của trình phát (như nút đóng của trình phát thu nhỏ và bản xem trước trên YouTube): nút tự dịch sang bên cạnh.
 
@@ -177,7 +179,8 @@ Các nhóm nên dùng: `### ✨ Tính năng mới`, `### 🔧 Cải tiến`, `##
 - **Bắt lượt tải từ trình duyệt** qua extension Manifest V3, giữ cookie, referrer và user-agent. Nếu app không chạy, trình duyệt vẫn tải như bình thường.
 - Hàng đợi, giới hạn tốc độ toàn cục, chạy nền ở khay hệ thống.
 
-[Unreleased]: https://github.com/lion3993vn/DownloadManager/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/lion3993vn/DownloadManager/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.5
 [0.5.4]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.4
 [0.5.3]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.3
 [0.5.2]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.2

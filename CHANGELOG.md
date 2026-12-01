@@ -8,6 +8,8 @@ Groups to use: `### ✨ New features`, `### 🔧 Improvements`, `### 🐛 Bug fi
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-01
+
 ### 🐛 Bug fixes
 - The **Download video** button no longer covers the player's own buttons (such as the close button on YouTube's mini player and previews): it moves next to them instead.
 
@@ -177,7 +179,8 @@ Groups to use: `### ✨ New features`, `### 🔧 Improvements`, `### 🐛 Bug fi
 - **Capture downloads from the browser** through a Manifest V3 extension, keeping cookies, referrer and user agent. If the app is not running, the browser downloads as usual.
 - Queue, global speed limit, runs in the background in the system tray.
 
-[Unreleased]: https://github.com/lion3993vn/DownloadManager/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/lion3993vn/DownloadManager/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.5
 [0.5.4]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.4
 [0.5.3]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.3
 [0.5.2]: https://github.com/lion3993vn/DownloadManager/releases/tag/v0.5.2
